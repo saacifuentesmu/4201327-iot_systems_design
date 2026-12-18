@@ -4,29 +4,29 @@
 
 **GreenField Technologies — SoilSense Project** · Phase: Hardening · 3 hours
 
-**From:** Edward (Security Lead) — *"I sat in the farmhouse with the guest Wi-Fi password,
-read every soil temperature with a free CoAP app, then sent the valve an OPEN. Daniela's
-seedlings would have drowned. The Thread network key didn't help: once Lab 5 bridged the
-mesh to Wi-Fi, my packets were just routed in. This is stop-ship."*
+**From:** Edward (Security Lead) — *"I sat in the farmhouse with the guest Wi-Fi password
+and a free CoAP app. I read every soil temperature, then sent the valve an OPEN. Daniela's
+seedlings would have drowned. The Thread network key didn't help. Lab 5 connected the mesh
+to Wi-Fi, so my packets reached the nodes. This blocks the release."*
 
-Lab 5 made `/env/temp` and `/act/valve` reachable from the access network, and flagged the
-door it opened. Today you put a lock on the bytes: CoAP over DTLS with a pre-shared key
-(CoAPS), then you measure what the lock costs and look at it on the wire.
+Lab 5 made `/env/temp` and `/act/valve` reachable from the access network, and noted the
+new risk. Today you put a lock on the bytes: CoAP over DTLS with a pre-shared key
+(CoAPS). Then you measure the lock's cost and inspect the packets in a capture.
 
 | Stakeholder | Their question | How this lab answers |
 |---|---|---|
 | **Edward (Security)** | Can an attacker still read the sensor or forge an OPEN? | Task B: plain CoAP refused, the wrong key refused, the right key served. |
 | **Daniela (farmer)** | Is my farm data private, and does my phone still work? | Tasks D–E: ciphertext on the wire; the dashboard over DTLS. |
-| **Edwin (Ops)** | What does the lock cost my batteries? | Task C: the handshake, once per session, against the reading. |
+| **Edwin (Ops)** | What does the lock cost my batteries? | Task C: one handshake per session, compared with one reading. |
 | **ISO 30141 auditor** | Have you addressed Trustworthiness? | The §6.6 audit, all seven rows, and DTLS placed as RAID's access management. |
 
-Unfamiliar terms (DTLS, PSK, AEAD, STRIDE) are in the [glossary](../docs/glossary.md).
+New terms (DTLS, PSK, AEAD, STRIDE) are in the [glossary](../docs/glossary.md).
 
 **On your project:** write the threat model for your own actuator's command.
 
 ## What you'll measure
 
-Hand in the prediction column before the lab. Use your Lab 5 network: the OTBR, S and C.
+Submit the prediction column before the lab. Use your Lab 5 network: the OTBR, S and C.
 
 | Quantity | Prediction | Your value | Target |
 |---|---|---|---|
@@ -42,13 +42,13 @@ Hand in the prediction column before the lab. Use your Lab 5 network: the OTBR, 
 
 **Per pair:** the Lab 5 setup: the OTBR (ESP32-S3 and its RCP), S with its sensor, C, the
 laptop on the hotspot. The `/env/temp` and `/act/valve` contracts don't change: only how
-they are reached.
+you reach them.
 
 ### Task A — The threat model, on paper first
-- For the attacker in Edward's memo, fill a STRIDE table in your DDR: at least three
-  concrete threats (one each for information disclosure, tampering of `/act/valve`, and
-  denial of service) and the control you expect to stop each one. The rest of the lab
-  tests it.
+- For the attacker in Edward's memo, fill a STRIDE table in your DDR. List at least three
+  concrete threats: one each for information disclosure, tampering of `/act/valve`, and
+  denial of service. Add the control you expect to stop each threat. The rest of the lab
+  tests this table.
 - **Evidence:** the STRIDE table, dated before Task B.
 
 ### Task B — Lock the nodes
@@ -62,11 +62,13 @@ they are reached.
 - **Evidence:** the five outputs, and S's log for the requests it served.
 
 ### Task C — What the lock costs
-- Time the handshake from C (inside the mesh) and from the laptop (through the OTBR). With
-  `-v`, the laptop prints every flight: count them, and explain where the time goes.
-- Time 10 GETs over one session and compare with your Lab 5 plain-CoAP number.
+- Measure the handshake time from C (inside the mesh) and from the laptop (through the
+  OTBR). With `-v`, the laptop prints every flight. Count them, and explain what takes
+  the time.
+- Measure the time of 10 GETs over one session and compare with your Lab 5 plain-CoAP
+  number.
 - Estimate the energy: the extra radio-on time per handshake at the ESP32-C6's RX current
-  (datasheet), against one reading. How many readings must a session carry before the
+  (datasheet), compared with one reading. How many readings must a session carry before the
   handshake is under 10 % of the cost? That number is your session policy.
 - **Evidence:** both handshake times, the flight log, the RTT comparison and the
   arithmetic.
@@ -75,20 +77,20 @@ they are reached.
 - Capture the laptop's Wi-Fi while it runs a CoAPS GET
   ([SOP-06 §5](sops/sop06_security.md#5-capture-the-wire)). Find the handshake flights and
   the application-data records. Can you find `a1 61 74` anywhere?
-- From the record length, work out how many bytes DTLS adds to one CoAP message, and where
-  each of them goes.
+- From the record length, calculate how many bytes DTLS adds to one CoAP message, and what
+  each byte is for.
 - **Evidence:** a screenshot of the capture with one application-data record expanded, and
   the byte breakdown.
 
 ### Task E — Daniela's dashboard, locked
-- Run the dashboard over DTLS and open it on your phone; open and close the valve from
+- Run the dashboard over DTLS and open it on your phone. Open and close the valve from
   there ([SOP-06 §6](sops/sop06_security.md#6-the-dashboard-over-dtls)).
 - **Evidence:** a phone screenshot and S's log line for the PUT.
 
 ### Task F (optional) — How many clients?
-- Open sessions to S from several terminals at once until one fails
-  ([SOP-06 §7](sops/sop06_security.md#7-count-the-sessions)). What does the failure look
-  like to the client, and what does it mean for Edward's denial-of-service row?
+- Open sessions to S from several terminals at the same time until one fails
+  ([SOP-06 §7](sops/sop06_security.md#7-count-the-sessions)). What does the failing client
+  see? What does this mean for Edward's denial-of-service row?
 - **Evidence:** the session count and the failing client's output.
 
 ## ISO/IEC 30141 mapping
@@ -96,7 +98,7 @@ they are reached.
 The **Trustworthiness viewpoint** (§6.6) is cross-cutting: not a box on the domain map, but
 an audit of every box. DTLS is one control that moves several of its rows from gap to
 addressed. On the Functional viewpoint's map it realises **RAID's access-management**
-component (Figure A.5): the PSK-gated endpoint decides who may exercise the ASD
+component (Figure A.5). The PSK-gated endpoint decides who may use the ASD
 capabilities. RAID's other half, the interchange subsystem, is Lab 7.
 
 ```mermaid
@@ -116,9 +118,9 @@ graph LR
     style TW fill:#ffe4e6,stroke:#e11d48
 ```
 
-Two encryptions now protect a reading: Thread's link layer (Lab 2: hop by hop, one key
-for the whole mesh) and DTLS (today: end to end, per session). Why does the system need
-both?
+Two encryptions now protect a reading. Thread's link layer (Lab 2) works hop by hop, one
+key for the whole mesh. DTLS (today) works end to end, per session. Why does the
+system need both?
 
 ## Deliverables
 
@@ -127,22 +129,22 @@ Update [your DDR](../docs/ddr_template.md):
 - **§2 Lab log, *To Edward*:** can the attacker still read `/env/temp` or forge
   `/act/valve`, and what the lock costs. Cite Tasks B–C.
 - **§3 ADR-006, PSK or certificates:** the decision for the pilot, with the Task C numbers;
-  what a shared PSK gives up (per-device identity, revocation of one node) and the fleet
-  size that would force certificates.
+  what a shared PSK cannot provide (per-device identity, revocation of one node) and the
+  fleet size that would require certificates.
 - **§4 ISO mapping:** the CoAPS endpoint (UDP 5684, `TLS_PSK_WITH_AES_128_CCM_8`, one
   session per client) as RAID access management. The ASD entries stay as they are.
 - **§5 First principles:**
   1. Why DTLS and not TLS for CoAP?
   2. Why does one AEAD tag give both confidentiality and integrity?
-  3. Why is authentication, not encryption, what stops the forged OPEN?
+  3. Why does authentication, not encryption, stop the forged OPEN?
   4. Why does a wrong key produce silence instead of an error message?
 - **§6 Performance:** the row "Lab 6: DTLS Time" (< 3 s), and the per-record byte overhead.
 - **§7 Ethics:** *privacy*: which data is now encrypted in transit; *safety*: the forged
   command refused; *transparency*: the key is hardcoded in the lab build. Say so, and where
-  it would live in production.
+  it would be in production.
 - **§8 Viewpoints:** the Trustworthiness row, Labs Addressed = "Labs 4, 6".
-- **§9 Trustworthiness audit:** all seven rows, with Lab 4's evidence kept and today's
-  added. Two gaps DTLS leaves open: firmware integrity (signed updates, Lab 8) and noticing
+- **§9 Trustworthiness audit:** all seven rows. Keep Lab 4's evidence and add today's.
+  DTLS leaves two gaps: firmware integrity (signed updates, Lab 8) and detecting
   an attack or a dead node (Lab 7).
 
 ## Grading (100 pts)

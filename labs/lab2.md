@@ -4,19 +4,19 @@
 
 **GreenField Technologies — SoilSense Project** · Phase: Core connectivity · 2–3 hours
 
-**From:** Edwin (Field Operations Lead) — *"A pilot farmer drove a tractor over a node,
-and everything that relied on it went dark. We can't depend on any single node, so we're
-going with Thread: every router forwards for its neighbours. I need three answers. Can a
-node out of range reach the gateway through others? If a router dies, does the network
-heal in under 2 minutes? And what does each extra hop cost the valves?"*
+**From:** Edwin (Field Operations Lead) — *"A farmer in the pilot drove a tractor over a
+node, and every node that depended on it lost connection. We cannot depend on one node,
+so we chose Thread: every router forwards packets for its neighbours. I need three
+answers. Can a node out of range reach the gateway through others? If a router dies, does
+the network heal in under 2 minutes? What does each extra hop cost the valves?"*
 
-Today three boards form a Thread mesh. You sort out the addresses every node carries,
-force a two-hop path on a desk, measure what the extra hop costs, and then kill the
+Today three boards form a Thread mesh. You classify the addresses every node has. You
+force a two-hop path on a desk and measure what the extra hop costs. Then you unplug the
 router in the middle while traffic flows.
 
 | Stakeholder | Their question | How this lab answers |
 |---|---|---|
-| **Edwin (Ops)** | If a node is crushed, does the network survive? | Task E: you unplug a router mid-ping and time the recovery. |
+| **Edwin (Ops)** | If a node is crushed, does the network survive? | Task E: you unplug a router during the pings and measure the recovery time. |
 | **Samuel (architect)** | What does a hop cost, and which address should our apps use? | Task C classifies the addresses; Task D measures 1 and 2 hops. |
 | **ISO 30141 auditor** | How do devices reach each other inside the sensing domain? | The SCD's proximity network becomes a routed mesh. |
 
@@ -26,7 +26,7 @@ Unfamiliar terms (RLOC, ML-EID, REED, link quality) are in the [glossary](../doc
 
 ## What you'll measure
 
-Hand in the prediction column before the lab.
+Submit the prediction column before the lab.
 
 | Quantity | Prediction | Your value | Target |
 |---|---|---|---|
@@ -38,30 +38,31 @@ Hand in the prediction column before the lab.
 
 ## Tasks
 
-**Per group:** 3 ESP32-C6 boards (any mix of DevKitC-1, DevKitM-1 and Super Mini), one
-laptop and monitor per board. Team up with another pair. Call the boards **A**, **B**
+**Per group:** 3 ESP32-C6 boards (any combination of DevKitC-1, DevKitM-1 and Super Mini),
+one laptop and monitor per board. Work with another pair. Call the boards **A**, **B**
 and **C**.
 
 ### Task A — Bring up three boards
-- Flash [`firmware/lab2_mesh`](../firmware/lab2_mesh) to all three and wipe the Lab 1
+- Flash [`firmware/lab2_mesh`](../firmware/lab2_mesh) to all three and erase the Lab 1
   dataset ([SOP-02 §1](sops/sop02_mesh.md#1-build-and-flash)). It is the Lab 1 firmware
   plus MAC filtering, for Task D, and an RGB LED that shows each board's Thread role.
 - **Evidence:** `ot extaddr` of each board.
 
 ### Task B — Form the mesh
 - Form one network with A as the leader and join B and C with A's dataset
-  ([SOP-02 §2](sops/sop02_mesh.md#2-form-the-mesh)). Wait for all three LEDs to settle.
-- Read `ot router table` on A. Which column says whether A reaches a router directly,
-  and what do Next Hop and Path Cost describe?
+  ([SOP-02 §2](sops/sop02_mesh.md#2-form-the-mesh)). Wait until all three LEDs stop
+  changing.
+- Read `ot router table` on A. Which column shows whether A reaches a router directly?
+  What do Next Hop and Path Cost describe?
 - **Evidence:** A's router table with B and C as routers.
 
 ### Task C — Who is who: Thread addresses
 - List every unicast and multicast address on each board
   ([SOP-02 §3](sops/sop02_mesh.md#3-list-the-addresses)). Classify each unicast address
-  as link-local, RLOC, ALOC or ML-EID: its scope, and what it is used for.
+  as link-local, RLOC, ALOC or ML-EID. Give its scope and its use.
 - Derive two of them by hand. The link-local interface ID is the extended MAC address
-  with one bit flipped: which bit, in which byte? The RLOC16's top 6 bits are the router
-  ID: check yours against `ot router table`.
+  with one bit inverted. Which bit, in which byte? The RLOC16's top 6 bits are the
+  router ID. Compare yours with `ot router table`.
 - Which multicast groups disappear when a node is a child instead of a router?
 - **Evidence:** each board's address list, annotated.
 
@@ -69,7 +70,7 @@ and **C**.
 - Three boards on one desk all hear each other. Make the A–C link poor on purpose, so
   that A reaches C through B ([SOP-02 §4](sops/sop02_mesh.md#4-force-a-two-hop-path)).
   Compare the costs of the direct link and the path through B in A's router table.
-- Prove the packets really cross B: count B's transmitted frames while A pings C, once
+- Prove the packets really cross B. Count B's transmitted frames while A pings C, once
   before the filters and once after.
 - Measure 20 pings of 64 bytes by ML-EID to B (1 hop) and to C (2 hops), one at a time.
 
@@ -83,12 +84,12 @@ and **C**.
   the RTT table.
 
 ### Task E — The tractor test
-- B is now the only good path between A and C. A pings C once a second; after about ten
+- B is now the only good path between A and C. A pings C once a second. After about ten
   replies, **unplug B** and note the time ([SOP-02 §5](sops/sop02_mesh.md#5-the-tractor-test)).
-  Never unplug A: losing the leader is a different experiment (Task F).
-- Each missing reply is about one second of outage. After the run, read A's router
-  table: how does A reach C now?
-- Plug B back in, restart it, wait until A routes through B again, and repeat twice.
+  Never unplug A. Losing the leader is a different experiment (Task F).
+- Each missing reply means about one second without connection. After the run, read A's
+  router table. How does A reach C now?
+- Plug B back in, restart it, and wait until A routes through B again. Repeat twice.
 
   | Run | Pings lost | Healing time (s) | Route after |
   |---|---|---|---|
@@ -100,18 +101,18 @@ and **C**.
 
 ### Task F (optional) — Fragments and a dead leader
 - Find the largest ping that still fits in one 802.15.4 frame, toward B's ML-EID, B's
-  RLOC and C over two hops ([SOP-02 §6](sops/sop02_mesh.md#6-count-fragments)). Build the
+  RLOC and C over two hops ([SOP-02 §6](sops/sop02_mesh.md#6-count-fragments)). Write the
   byte budget for that size: 127 bytes minus which headers?
-- Unplug the leader while B pings C, and time the events: when do the pings fail, when
-  is a new leader elected, when does the partition ID change, and which partition wins
-  when A returns ([SOP-02 §7](sops/sop02_mesh.md#7-kill-the-leader))? Why do the routers
-  wait instead of electing a new leader at once?
+- Unplug the leader while B pings C, and note the time of each event. When do the
+  pings fail? When is a new leader elected? When does the partition ID change? Which
+  partition wins when A returns ([SOP-02 §7](sops/sop02_mesh.md#7-kill-the-leader))? Why
+  do the routers wait instead of electing a new leader immediately?
 - **Evidence:** the size table and the leader-loss timeline.
 
 ## ISO/IEC 30141 mapping
 
-The mesh lives in the **SCD**: routers, links and MLE are its communication subsystem.
-Stable ML-EIDs are what lets **ASD** services address individual nodes from Lab 3 on.
+The mesh is in the **SCD**: routers, links and MLE are its communication subsystem.
+Stable ML-EIDs allow **ASD** services to address individual nodes from Lab 3 on.
 
 ```mermaid
 graph LR
@@ -129,22 +130,22 @@ graph LR
 
 In the **Functional viewpoint**, map each Thread role to its function and its power
 profile: leader, router, REED, end device and sleepy end device. Routers keep their
-receiver on all the time: what does that mean for Lab 1's 3-month battery target?
+receiver on all the time. What does that mean for Lab 1's 3-month battery target?
 
 ## Deliverables
 
 Update [your DDR](../docs/ddr_template.md):
 
-- **§2 Lab log:** *To Edwin*: healing time, whether it meets 2 minutes, and what a field
-  tech checks when a node goes dark. *To Samuel*: the cost per hop, the address type the
-  firmware must use, and why.
+- **§2 Lab log:** *To Edwin*: healing time, whether it is under 2 minutes, and what a
+  field technician checks when a node stops responding. *To Samuel*: the cost per hop,
+  the address type the firmware must use, and why.
 - **§3 ADR-002, topology:** Thread mesh against a LoRaWAN-style star for this field, with
   your RTT and healing numbers as evidence.
 - **§4 ISO mapping:** the address classification and the Thread-role mapping.
 - **§5 First principles:**
   1. How does a 40-byte IPv6 header fit in a 127-byte frame? Which interface ID can the
      receiver rebuild from the MAC header, the RLOC's or the ML-EID's?
-  2. Why did healing take seconds and not minutes? What told A that B was gone, and what
+  2. Why did healing take seconds and not minutes? What told A that B was gone? What
      would happen on a link that carried no traffic?
   3. Why does Task E need a *poor* A–C link instead of *no* link? What does that mean
      for node spacing in Daniela's field?

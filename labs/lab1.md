@@ -4,20 +4,22 @@
 
 **GreenField Technologies — SoilSense Project** · Phase: Feasibility · 2–3 hours
 
-**From:** Samuel (Senior Architect) — *"Hardware picked the ESP32-C6 for its cost and its
-Thread support. Before we commit, I want field data, not vendor specs: how far apart two
-nodes can sit and still deliver 99 % of their packets, which channel is cleanest here, and
-which RSSI tells us a link is safe. Put it in the DDR, with PED and SCD mapped."*
+**From:** Samuel (Senior Architect) — *"The hardware team chose the ESP32-C6 for its cost
+and its Thread support. Before we confirm it, I want field data, not vendor specifications.
+How far apart can two nodes be and still deliver 99 % of their packets? Which channel is
+quietest here? Which RSSI tells us a link is safe? Write it in the DDR, with PED and SCD
+mapped."*
 
-Today two boards go on the air for the first time. You pick the channel with the least
-interference, then walk the boards apart and measure how signal strength and packet loss
-change with distance. Everything the mesh does from Lab 2 on stands on these numbers.
+Today two boards transmit for the first time. You choose the channel with the
+least interference. Then you move the boards apart and measure how signal strength and
+packet loss change with distance. Everything the mesh does from Lab 2 on depends on these
+numbers.
 
 | Stakeholder | Their question | How this lab answers |
 |---|---|---|
 | **Samuel (architect)** | Which RSSI predicts 99 % delivery, and at what range? | Task D: RSSI and packet loss against distance. |
-| **Gustavo (product)** | How many nodes does a 10-hectare field need? | Your reliable range sets the spacing; the spacing sets the cost. |
-| **Edwin (Ops)** | Which channel, and what do I check when packets go missing? | Task B: the energy scan behind ADR-001. |
+| **Gustavo (product)** | How many nodes does a 10-hectare field need? | Your reliable range decides the spacing. The spacing decides the cost. |
+| **Edwin (Ops)** | Which channel, and what do I check when packets are lost? | Task B: the energy scan that supports ADR-001. |
 | **ISO 30141 auditor** | Where does the device end and the physical world begin? | The PED/SCD map and the capabilities table. |
 
 Unfamiliar terms (RSSI, PER, dBm, link budget) are in the [glossary](../docs/glossary.md).
@@ -26,8 +28,8 @@ Unfamiliar terms (RSSI, PER, dBm, link budget) are in the [glossary](../docs/glo
 
 ## What you'll measure
 
-Hand in the prediction column before the lab. Every board in the room uses the TX power
-your instructor announces, so tables can be compared.
+Submit the prediction column before the lab. Every board in the room uses the TX power
+your instructor announces, so you can compare tables.
 
 | Quantity | Prediction | Your value | Target |
 |---|---|---|---|
@@ -42,7 +44,7 @@ your instructor announces, so tables can be compared.
 ## Tasks
 
 **Per pair:** 2 ESP32-C6 boards (DevKitC-1, DevKitM-1 or Super Mini), 2 USB-C cables,
-a 50 m measuring tape. One partner owns **A**, the other **B**; each laptop runs its own
+a 50 m measuring tape. One partner uses **A**, the other **B**. Each laptop runs its own
 monitor.
 
 ### Task A — Bring up both boards
@@ -53,16 +55,17 @@ monitor.
   in the DDR.
 
 ### Task B — Find the quietest channel
-- Energy-scan all 16 channels ([SOP-01 §2](sops/sop01_radio.md#2-scan-the-channels)).
-  Lower (more negative) means quieter.
-- Mark on your scan which 802.15.4 channels sit under Wi-Fi channels 1, 6 and 11, and
-  which fall in the gaps between them. Does your loudest channel line up with a Wi-Fi
-  network you can see from your phone?
+- Run an energy scan of all 16 channels
+  ([SOP-01 §2](sops/sop01_radio.md#2-scan-the-channels)). Lower (more negative) means
+  quieter.
+- Mark on your scan which 802.15.4 channels overlap Wi-Fi channels 1, 6 and 11, and
+  which are in the gaps between them. Does your loudest channel match a Wi-Fi network
+  your phone can see?
 - **Evidence:** the scan, annotated with the Wi-Fi overlap, and the channel you choose.
 
 ### Task C — Form a two-board link
-- Set the announced TX power on both boards, form a network on your channel with A as
-  the leader, and join B with A's dataset
+- Set the announced TX power on both boards. Form a network on your channel with A as
+  the leader. Join B with A's dataset
   ([SOP-01 §3](sops/sop01_radio.md#3-form-a-two-board-network)). Wait until B is a
   `router`: the neighbor table you read in Task D lists routers on both sides.
 - Ping in both directions at close range.
@@ -70,10 +73,10 @@ monitor.
 
 ### Task D — RSSI and packet loss against distance
 - At 1, 5, 10, 20, 30 m and beyond: A sends 100 pings of 64 bytes to B, **then** B to A,
-  never both at once; then both read `ot neighbor table`
-  ([SOP-01 §4](sops/sop01_radio.md#4-measure-rssi-and-packet-loss)). RSSI is measured by
-  the receiver, so A's table shows the B→A signal.
-- Keep the payload size and the TX power fixed, and stop once PER passes 10 %.
+  never both at the same time. Then both read `ot neighbor table`
+  ([SOP-01 §4](sops/sop01_radio.md#4-measure-rssi-and-packet-loss)). The receiver measures
+  RSSI, so A's table shows the B→A signal.
+- Keep the payload size and the TX power fixed. Stop when PER exceeds 10 %.
 
   | Distance (m) | RSSI A→B (dBm) | RSSI B→A (dBm) | PER A→B | PER B→A |
   |---|---|---|---|---|
@@ -82,21 +85,21 @@ monitor.
   | 10 | ____ | ____ | ____ | ____ |
   | … | ____ | ____ | ____ | ____ |
 
-- Find the RSSI at which PER first exceeds 1 %, and the distance where you crossed it:
-  that is your maximum reliable range. If A→B and B→A differ by more than 10 dB, look
-  for a hand or a laptop over one antenna before you trust the row.
+- Find the RSSI at which PER first exceeds 1 %, and the distance where that happened.
+  That distance is your maximum reliable range. If A→B and B→A differ by more than 10 dB,
+  look for a hand or a laptop over one antenna before you trust the row.
 - **Evidence:** the table, with the ping summary line for each row, and a plot of RSSI
   against log₁₀(distance).
 
 ### Task E (optional) — The losses you never see
 - Every unicast frame asks for an ACK and is retransmitted until one arrives. Unplug B,
-  send A one ping, and count the retransmissions in A's MAC counters; repeat with the
-  802.15.4 default of 3 retries ([SOP-01 §5](sops/sop01_radio.md#5-mac-counters-and-retries)).
-  Your Task D PER was measured with 15 retries: what was the real frame loss at your
-  edge distance?
-- At 1 m, ping in both directions at once on purpose, and compare RTT, `TxRetry`,
-  `TxErrCca` and PER with the sequential run. CCA found the channel clear, yet frames
-  collided: how?
+  send one ping from A, and count the retransmissions in A's MAC counters. Repeat with
+  the 802.15.4 default of 3 retries
+  ([SOP-01 §5](sops/sop01_radio.md#5-mac-counters-and-retries)). You measured your
+  Task D PER with 15 retries. What was the real frame loss at your edge distance?
+- At 1 m, ping in both directions at the same time on purpose. Compare RTT, `TxRetry`,
+  `TxErrCca` and PER with the sequential run. CCA found the channel clear, but frames
+  collided. How?
 - With a third board in promiscuous mode, decode one frame's header
   ([SOP-01 §6](sops/sop01_radio.md#6-sniff-the-channel)).
 - **Evidence:** the counter readings for each run, and one decoded frame.
@@ -104,8 +107,8 @@ monitor.
 ## ISO/IEC 30141 mapping
 
 You tested the **PED** (radio waves, interference) through the **SCD** (radio, antenna,
-MCU). The antenna is the boundary: it turns SCD bits into PED waves and back. The standard
-calls this link **proximity networking**; all six domains are in
+MCU). The antenna is the boundary: it converts SCD bits into PED waves and back. The standard
+calls this link **proximity networking**. All six domains are in
 [iso_architecture.md](../docs/iso_architecture.md).
 
 ```mermaid
@@ -124,7 +127,7 @@ graph LR
 ```
 
 ISO/IEC 30141 §9 (Tables 9–10) classifies what a component *can* do. Decompose your
-board; for each row, say whether the capability is active or latent today, and why:
+board. For each row, say whether the capability is active or latent today, and why:
 
 | Category | Capability on your board | Active / latent? |
 |---|---|---|
@@ -134,7 +137,7 @@ board; for each row, say whether the capability is active or latent today, and w
 | Supporting | time sync · hardware crypto | ____ |
 | Other radios | BLE · Wi-Fi · USB | ____ |
 
-This table grows as later labs switch capabilities on.
+This table grows when later labs activate capabilities.
 
 ## Deliverables
 
@@ -173,5 +176,5 @@ Update [your DDR](../docs/ddr_template.md):
 IEEE 802.15.4-2020, Clauses 6 (MAC) and 8 (PHY) ·
 [references.md](../docs/references.md)
 
-**Lab 2:** Edwin's tractor flattens a node. Can the others route around it? Samuel's
-question for the talk: *"How do we fit IPv6 into a 127-byte frame?"* Skim RFC 6282.
+**Lab 2:** Edwin's tractor crushes a node. Can the others route around it? Samuel's
+question for the talk: *"How do we fit IPv6 into a 127-byte frame?"* Read RFC 6282 quickly.

@@ -10,14 +10,14 @@
 
 ## Introduction
 
-* **Objective:** Rebuild the same Sensing + Actuating IoT system from Lab 0 using **MQTT** instead of HTTP, and understand how the choice of application protocol fundamentally changes the system architecture.
+* **Objective:** Rebuild the same Sensing + Actuating IoT system from Lab 0 with **MQTT** instead of HTTP. Understand how the choice of application protocol fundamentally changes the system architecture.
 * **Core Technologies:** ESP32-C6, Python, MQTT (Mosquitto broker), `paho-mqtt`.
 
 ---
 
 ## HTTP vs MQTT: Why a Different Protocol?
 
-In Lab 0 we used HTTP — a **request/response** protocol where the dashboard must actively poll the ESP32 for sensor data. This works, but it has architectural implications that become problematic at scale.
+In Lab 0 we used HTTP. It is a **request/response** protocol: the dashboard must poll the ESP32 to get sensor data. This works, but this architecture causes problems in a large system.
 
 | Aspect | HTTP (Lab 0) | MQTT (Lab 0.5) |
 |---|---|---|
@@ -26,12 +26,12 @@ In Lab 0 we used HTTP — a **request/response** protocol where the dashboard mu
 | **Who initiates?** | Dashboard polls ESP32 | ESP32 pushes data to broker |
 | **Overhead per message** | ~200-800 bytes (HTTP headers) | ~2 bytes (fixed header) |
 | **ESP32 role** | Server (listens for connections) | Client (connects outward to broker) |
-| **Scalability** | Dashboard must poll each node individually | Broker fans out to all subscribers |
+| **Scalability** | Dashboard must poll each node individually | Broker delivers to all subscribers |
 | **Firewall/NAT friendly** | No — ESP32 must accept inbound connections | Yes — ESP32 only makes outbound connections |
 
 ### The Architectural Shift
 
-In Lab 0, the **ESP32 was a server** — it listened on port 80 and waited for the dashboard to request data. This is conceptually simple but creates several problems:
+In Lab 0, the **ESP32 was a server**. It listened on port 80 and waited for the dashboard to request data. This is conceptually simple but creates several problems:
 - The dashboard must know every node's IP address
 - Nodes behind NAT or firewalls cannot be reached
 - Polling wastes bandwidth when there is no new data
@@ -64,17 +64,17 @@ graph LR
 
 ### Topics
 
-MQTT organizes messages by **topics** — hierarchical strings separated by `/`. There are no predefined endpoints like HTTP URIs; any client can publish or subscribe to any topic.
+MQTT organizes messages by **topics**. Topics are hierarchical strings separated by `/`. There are no predefined endpoints like HTTP URIs. Any client can publish or subscribe to any topic.
 
-For our lab, we will use:
+In our lab, we use:
 - **`iot/sensor`** — ESP32 publishes sensor telemetry here
 - **`iot/control`** — Dashboard publishes LED commands here
 
 ### Quality of Service (QoS)
 
 MQTT provides three delivery guarantees:
-- **QoS 0:** At most once (fire and forget) — suitable for frequent sensor readings
-- **QoS 1:** At least once (acknowledged delivery) — suitable for control commands
+- **QoS 0:** At most once (fire and forget) — good for frequent sensor readings
+- **QoS 1:** At least once (acknowledged delivery) — good for control commands
 - **QoS 2:** Exactly once (four-step handshake) — rarely needed
 
 ### The Broker
@@ -86,9 +86,9 @@ The broker is the central relay. Every MQTT message passes through the broker. F
 ## The Architecture of Lab 0.5
 *Mapping the SCD to the ASD via MQTT*
 
-* **Sensing and Controlling Domain (SCD):** The ESP32-C6 — now a *publisher* of sensor data and a *subscriber* to control commands.
-* **Application and Service Domain (ASD):** The Python dashboard — now a *subscriber* to sensor data and a *publisher* of control commands.
-* **Operations Domain:** The MQTT broker (Mosquitto), routing messages between domains.
+* **Sensing and Controlling Domain (SCD):** The ESP32-C6, now a *publisher* of sensor data and a *subscriber* to control commands.
+* **Application and Service Domain (ASD):** The Python dashboard, now a *subscriber* to sensor data and a *publisher* of control commands.
+* **Operations Domain:** The MQTT broker (Mosquitto), which routes messages between domains.
 
 ```mermaid
 graph LR
@@ -124,14 +124,14 @@ graph LR
 ## Exercise Step 0: Install the MQTT Broker
 *Setting Up the Operations Domain*
 
-**Objective:** Provision the message broker that will route all MQTT traffic.
+**Objective:** Set up the message broker that routes all MQTT traffic.
 
 **Action:** Install and start Mosquitto on your workstation.
 
 ### Windows
 
 1. Download the Mosquitto installer from [mosquitto.org/download](https://mosquitto.org/download/) (choose the **Win64** `.exe` installer).
-2. Run the installer. When prompted, check the option to **install as a service**.
+2. Run the installer. When it asks, select the option to **install as a service**.
 3. After installation, Mosquitto's default directory is `C:\Program Files\mosquitto\`.
 
 **Configure for local network access:** By default, Mosquitto 2.x only accepts connections from `localhost`. We need to allow connections from the ESP32 on the Wi-Fi network.
@@ -150,7 +150,7 @@ net stop mosquitto
 net start mosquitto
 ```
 
-> **Alternative:** You can also start/stop the service from the Windows Services panel (`services.msc`), look for "Mosquitto Broker".
+> **Alternative:** You can also start/stop the service from the Windows Services panel (`services.msc`). Look for "Mosquitto Broker".
 
 **Quick Test:** Open **two** Command Prompt windows:
 ```cmd
@@ -163,7 +163,7 @@ net start mosquitto
 
 You should see the message appear in Terminal 1. This confirms the broker is working.
 
-> **Firewall:** If the ESP32 cannot connect to the broker, ensure Windows Firewall allows inbound connections on **TCP port 1883**. You can add a rule via: *Windows Defender Firewall → Advanced Settings → Inbound Rules → New Rule → Port → TCP 1883 → Allow*.
+> **Firewall:** If the ESP32 cannot connect to the broker, check that Windows Firewall allows inbound connections on **TCP port 1883**. You can add a rule in: *Windows Defender Firewall → Advanced Settings → Inbound Rules → New Rule → Port → TCP 1883 → Allow*.
 
 ### Linux (Ubuntu/Debian)
 
@@ -175,7 +175,7 @@ sudo apt install mosquitto mosquitto-clients
 systemctl status mosquitto
 ```
 
-Mosquitto will listen on `localhost:1883` by default. For this lab, we need it to accept anonymous connections on the local network. Create or edit `/etc/mosquitto/conf.d/lab.conf`:
+Mosquitto listens on `localhost:1883` by default. For this lab, we need it to accept anonymous connections on the local network. Create or edit `/etc/mosquitto/conf.d/lab.conf`:
 
 ```
 listener 1883
@@ -222,7 +222,7 @@ python tools/dashboard_mqtt.py
  * Debug mode: off
 ```
 
-> **Note:** Unlike the HTTP dashboard, this dashboard does **not** need the ESP32's IP address. It only needs the broker's address. The ESP32 and dashboard discover each other through shared topic names.
+> **Note:** Unlike the HTTP dashboard, this dashboard does **not** need the ESP32's IP address. It only needs the broker's address. The ESP32 and the dashboard find each other through shared topic names.
 
 ---
 
@@ -233,7 +233,7 @@ python tools/dashboard_mqtt.py
 
 **Action:** Flash the ESP32-C6 to periodically publish sensor data to the broker.
 
-**Key difference from HTTP:** The ESP32 no longer waits for the dashboard to request data. Instead, it **pushes** new readings at its own cadence.
+**Key difference from HTTP:** The ESP32 no longer waits for the dashboard to request data. Instead, it **pushes** new readings on its own schedule.
 
 ```mermaid
 sequenceDiagram
@@ -254,7 +254,7 @@ sequenceDiagram
     end
 ```
 
-Compare this to Lab 0 where the dashboard had to send an HTTP GET every 1.5 seconds. Here, the data flows in the opposite direction — from sensor to consumer, which is the natural direction for telemetry.
+Compare this to Lab 0, where the dashboard had to send an HTTP GET every 1.5 seconds. Here, the data flows in the opposite direction: from sensor to consumer. This is the natural direction for telemetry.
 
 ---
 
@@ -284,7 +284,7 @@ sequenceDiagram
     L-->>E: State Physically Changed
 ```
 
-> **Notice:** There is no HTTP response or acknowledgment from the ESP32. In MQTT, the publisher (dashboard) does not know if the subscriber (ESP32) received the message unless it explicitly publishes a confirmation back on another topic. This is a fundamental difference from the HTTP request/response model. For QoS 1+, the *broker* acknowledges receipt, but that only confirms the broker got it — not the end device.
+> **Notice:** There is no HTTP response or acknowledgment from the ESP32. In MQTT, the publisher (dashboard) does not know if the subscriber (ESP32) received the message. It knows only if the subscriber explicitly publishes a confirmation on another topic. This is a fundamental difference from the HTTP request/response model. For QoS 1+, the *broker* acknowledges receipt, but that only confirms that the broker received it, not the end device.
 
 ---
 
@@ -292,7 +292,7 @@ sequenceDiagram
 
 ### Overview of Changes
 
-The firmware changes from the HTTP lab to this one reflect the architectural shift:
+The firmware changes from the HTTP lab to this one show the architectural shift:
 
 | Component | HTTP | MQTT |
 |---|---|---|
@@ -301,11 +301,11 @@ The firmware changes from the HTTP lab to this one reflect the architectural shi
 | **Main include** | `zephyr/net/http/service.h` | `zephyr/net/mqtt.h` |
 | **Server/Client** | `http_server_start()` — serves | `mqtt_connect()` — connects outward |
 | **Sensing** | Handler waits for a GET | Loop publishes on a timer |
-| **Actuating** | Handler waits for a POST | `MQTT_EVT_PUBLISH` callback fires |
+| **Actuating** | Handler waits for a POST | `MQTT_EVT_PUBLISH` callback runs |
 | **Needs a poll loop** | No — the subsystem owns a thread | **Yes** — you drive the client |
 
-That last row is the biggest practical difference. Zephyr's HTTP server runs itself
-once started; its MQTT client does not. Your code owns the socket loop.
+That last row is the biggest practical difference. After you start Zephyr's HTTP
+server, it runs by itself. Its MQTT client does not. Your code owns the socket loop.
 
 ### 0. Project layout
 
@@ -327,25 +327,24 @@ firmware/lab0_mqtt/
 | **TASK 4** | `handle_control_payload()` — read, parse, actuate, **PUBACK** | Actuating + Data |
 | **TASK 5** | `publish_sensor()` — fill the publish parameters | Sensing + Data |
 
-Each spot is marked with a `TASK n` comment in the file. The Wi-Fi association code
-and the MQTT poll loop are given — the loop is subtle and it is not what this lab is
-teaching.
+A `TASK n` comment in the file marks each place. The Wi-Fi association code and the
+MQTT poll loop are given. The loop is hard to write correctly, and this lab does not
+teach it.
 
-Three of these you have already solved once in the HTTP lab. **The interesting ones
-are TASK 4 and TASK 5**, because they are where the publish/subscribe model differs
-from request/response: nobody asks you for a reading, and nobody automatically
-confirms a command was received.
+You already solved three of these in the HTTP lab. **The interesting ones are TASK 4
+and TASK 5**. There the publish/subscribe model differs from request/response: nobody
+asks you for a reading, and nobody automatically confirms that a command was received.
 
-Work in order. TASK 1 and TASK 2 both stop the build until they are done, and a
-failing build prints a lot — **read the first errors, not the last**. Outstanding
-tasks are named at the top:
+Work in order. TASK 1 and TASK 2 both stop the build until they are done. A failing
+build prints many lines. **Read the first errors, not the last**. Unfinished tasks
+are named at the top:
 
 ```
 src/main.c:26:2: error: #error "TASK 1 is not done yet: ..."
 src/main.c:30:2: error: #error "TASK 2 is not done yet: ..."
 ```
 
-Everything after those is a consequence of the same cause.
+All errors after those have the same cause.
 
 **TASK 1** — append to `prj.conf`:
 
@@ -357,9 +356,9 @@ CONFIG_LED_STRIP=y       # Actuating Capability
 ```
 
 Three of those four are identical to the HTTP lab. Only the Application Interface line
-changed — `CONFIG_MQTT_LIB` where the HTTP lab had `CONFIG_HTTP_SERVER`. That single
-substitution is the entire architectural change, expressed in the build configuration.
-Say so in your DDR.
+changed: `CONFIG_MQTT_LIB` replaces the `CONFIG_HTTP_SERVER` of the HTTP lab. In the
+build configuration, that one replacement is the complete architectural change. Write
+this in your DDR.
 
 **TASK 3** — the LED is the same hardware, overlay and API as the HTTP lab. In
 `led_set()`, replace the `TASK 3` comment and `ARG_UNUSED(on);` with:
@@ -396,9 +395,9 @@ config LAB_BROKER_PORT
 	default 1883
 ```
 
-Notice the reversal worth recording in your DDR: the HTTP lab needed the *node's*
-address, configured on the dashboard. Here the node needs the *broker's* address and
-the dashboard needs neither. Then build:
+Notice the reversal. It is worth recording in your DDR: the HTTP lab needed the
+*node's* address, configured on the dashboard. Here the node needs the *broker's*
+address and the dashboard needs neither. Then build:
 
 ```bash
 source ~/zephyrproject/env.sh          # every new terminal needs this
@@ -410,17 +409,17 @@ west build -p always -b esp32c6_devkitc/esp32c6/hpcore . \
      -DCONFIG_LAB_BROKER_ADDR='"192.168.1.50"'
 ```
 
-> `west: command not found` means the first line was skipped. Install nothing — `west`
-> lives in the Zephyr venv, and `apt install west` is an unrelated package.
+> `west: command not found` means you skipped the first line. Do not install anything.
+> `west` is in the Zephyr venv, and `apt install west` is an unrelated package.
 
-> `192.168.1.50` must be your **PC's** address on the Wi-Fi network — the same one
-> Mosquitto is bound to. `localhost` would mean the ESP32 itself. Find it with
+> `192.168.1.50` must be your **PC's** address on the Wi-Fi network. It is the same one
+> Mosquitto listens on. `localhost` would mean the ESP32 itself. Find it with
 > `ip addr` (Linux/macOS) or `ipconfig` (Windows).
 
 ### 2. Sensing capability — publishing telemetry  ·  TASK 5
 
 Nobody asks the node for a reading. It publishes on its own schedule, so there is no
-request to answer — only a message to describe.
+request to answer. There is only a message to describe.
 
 In `publish_sensor()`, replace the `TASK 5` comment, the two `ARG_UNUSED` lines and
 `return 0;` with:
@@ -438,18 +437,18 @@ In `publish_sensor()`, replace the `TASK 5` comment, the two `ARG_UNUSED` lines 
 	return mqtt_publish(c, &param);
 ```
 
-The JSON itself is already built above, using the same `temperature` field as the HTTP
+The code above already builds the JSON, with the same `temperature` field as the HTTP
 lab.
 
-**Why QoS 0 here.** A telemetry sample is replaced two seconds later, so losing one
-costs nothing, while acknowledging every one costs bandwidth and airtime on a
-battery-powered node. The control path below uses QoS 1, because a lost command gets
-no second chance. Explain that asymmetry in your DDR — it is the point of this task.
+**Why QoS 0 here.** A new telemetry sample replaces the old one two seconds later, so
+losing one costs nothing. Acknowledging every sample costs bandwidth and airtime on a
+battery-powered node. The control path below uses QoS 1, because nothing replaces a
+lost command. Explain that asymmetry in your DDR. It is the point of this task.
 
 ### 3. Actuating capability — receiving commands  ·  TASK 4
 
-Subscription happens once, from inside the `CONNACK` handler — you cannot subscribe
-before the broker has accepted the connection. That part is already written:
+The node subscribes once, inside the `CONNACK` handler. You cannot subscribe before
+the broker accepts the connection. That part is already written:
 
 ```c
 case MQTT_EVT_CONNACK:
@@ -492,15 +491,15 @@ In `handle_control_payload()`, replace the `TASK 4` comment and the three
 
 Two things here have no equivalent in the HTTP lab.
 
-**The payload is not in the event.** `MQTT_EVT_PUBLISH` hands you the topic and a
-length, but the bytes are still sitting in the socket — hence the explicit
-`mqtt_read_publish_payload_blocking()` before there is anything to parse.
+**The payload is not in the event.** `MQTT_EVT_PUBLISH` gives you the topic and a
+length, but the bytes are still in the socket. For that reason, you call
+`mqtt_read_publish_payload_blocking()` explicitly before you can parse anything.
 
-**QoS 1 must be acknowledged.** The broker holds the message until the node confirms
-receipt, and that confirmation is the PUBACK at the end. Drop it and the symptom is
-instructive rather than obvious: the command works *once*, then the broker redelivers
-the same message indefinitely, because as far as it knows the node never got it. If
-your LED starts toggling on its own, this is why.
+**QoS 1 must be acknowledged.** The broker keeps the message until the node confirms
+receipt. That confirmation is the PUBACK at the end. If you omit it, the symptom is
+instructive but not obvious: the command works *once*, then the broker redelivers the
+same message indefinitely, because for the broker the node never received it. If your
+LED starts toggling by itself, this is the reason.
 
 Parsing is the same `json_obj_parse()` bitmask check as the HTTP lab.
 
@@ -525,13 +524,13 @@ while (1) {
 }
 ```
 
-Three jobs share one loop: `mqtt_input()` handles arriving packets, `mqtt_live()`
-sends the keepalive ping, and the timer check publishes telemetry. Drop `mqtt_live()`
-and the broker disconnects you after the keepalive interval with no obvious error —
-the node simply stops appearing.
+Three jobs share one loop. `mqtt_input()` handles arriving packets, `mqtt_live()`
+sends the keepalive ping, and the timer check publishes telemetry. If you remove
+`mqtt_live()`, the broker disconnects you after the keepalive interval with no obvious
+error. The node simply stops appearing.
 
-The outer loop reconnects: if the broker restarts or Wi-Fi drops, the inner loop
-breaks, and after five seconds the node dials again.
+The outer loop reconnects. If the broker restarts or Wi-Fi disconnects, the inner loop
+exits, and after five seconds the node connects again.
 
 ---
 
@@ -539,8 +538,8 @@ breaks, and after five seconds the node dials again.
 
 ### Step 1: Confirm the broker accepts network connections
 
-Before flashing anything, prove Mosquitto is reachable **from the network**, not just
-from localhost. One command settles it:
+Before you flash anything, prove that Mosquitto is reachable **from the network**, not
+only from localhost. One command shows it:
 
 ```bash
 ss -lnt | grep 1883
@@ -551,18 +550,18 @@ LISTEN 0 100 0.0.0.0:1883 0.0.0.0:*      # reachable from the board
 LISTEN 0 100 127.0.0.1:1883 0.0.0.0:*    # localhost only - the board cannot connect
 ```
 
-If you see `127.0.0.1`, the `listener 1883` line from Step 0 is not in effect. The
-usual cause is ordering: installing the package starts the service immediately, so a
-restart that happens *before* `lab.conf` is written leaves the old localhost-only
-config running. Restart again and re-check:
+If you see `127.0.0.1`, the `listener 1883` line from Step 0 is not active. The
+usual cause is the order of the steps. Installing the package starts the service
+immediately. If you restart *before* you write `lab.conf`, the old localhost-only config
+keeps running. Restart again and check again:
 
 ```bash
 sudo systemctl restart mosquitto
 ```
 
-This distinction matters because a localhost-only broker passes the Step 0 test
-perfectly — `mosquitto_sub -h localhost` works fine — while refusing every connection
-from the board. Then confirm from the address the board will actually use:
+This difference is important. A localhost-only broker passes the Step 0 test
+perfectly, because `mosquitto_sub -h localhost` works. But it refuses every connection
+from the board. Then confirm from the address that the board really uses:
 
 ```bash
 mosquitto_sub -h 192.168.1.50 -t "iot/#" -v
@@ -582,7 +581,7 @@ west flash
 west espressif monitor -p /dev/ttyUSB0
 ```
 
-> **ESP32-C6 Super Mini?** It has only the native USB port: add
+> **ESP32-C6 Super Mini?** It has only the native USB port. Add
 > `-DEXTRA_CONF_FILE=usb_console.conf -DEXTRA_DTC_OVERLAY_FILE=usb_console.overlay` to
 > the `west build` line, and open the monitor on `/dev/ttyACM0` instead.
 
@@ -597,11 +596,11 @@ west espressif monitor -p /dev/ttyUSB0
 [00:00:09.212] <inf> lab0_mqtt: Publishing to iot/sensor: {"temperature": 24.7}
 ```
 
-The `mosquitto_sub` window from Step 1 should now be printing those same readings.
-**Verify this before starting the dashboard** — it separates a firmware problem from a
-dashboard problem.
+The `mosquitto_sub` window from Step 1 should now print those same readings.
+**Verify this before you start the dashboard**. This check separates a firmware problem
+from a dashboard problem.
 
-Drive the LED by hand from the other direction:
+Control the LED manually in the other direction:
 
 ```bash
 mosquitto_pub -h 192.168.1.50 -t "iot/control" -q 1 -m '{"state": 1}'
@@ -613,16 +612,16 @@ mosquitto_pub -h 192.168.1.50 -t "iot/control" -q 1 -m '{"state": 1}'
 python3 tools/dashboard_mqtt.py
 ```
 
-Note what you did **not** have to do: there is no `ESP32_IP` to edit. The dashboard
-only needs the broker. Adding a second node changes nothing on the dashboard side —
-that is the coupling difference the Discussion section asks about.
+Notice what you did **not** have to do: there is no `ESP32_IP` to edit. The dashboard
+only needs the broker. A second node changes nothing on the dashboard side. That is the
+coupling difference that the Discussion section asks about.
 
 Open `http://localhost:5000`.
 
 ### Step 4: Verify both capabilities
 
-* **Sensing:** the telemetry graph updates as the node publishes. The dashboard is
-  **not polling** — data arrives when it is produced.
+* **Sensing:** the telemetry graph updates when the node publishes. The dashboard is
+  **not polling**. Data arrives when it is produced.
 * **Actuating:** "Turn ON" / "Turn OFF" publishes to `iot/control`, the broker
   delivers it, and the RGB LED changes.
 
@@ -630,14 +629,14 @@ Open `http://localhost:5000`.
 
 | Symptom | Cause |
 |---|---|
-| `Wi-Fi association failed` | Wrong PSK, or a 5 GHz-only SSID — the C6 is 2.4 GHz only |
+| `Wi-Fi association failed` | Wrong PSK, or a 5 GHz-only SSID. The C6 is 2.4 GHz only |
 | `mqtt_connect failed (-111)` | Connection refused: broker not listening on the LAN, or firewall blocks 1883 |
-| `mqtt_connect failed (-113)` | No route to host — wrong `LAB_BROKER_ADDR`, or different subnets |
-| Connects, then drops every ~60 s | `mqtt_live()` not being called often enough in the loop |
+| `mqtt_connect failed (-113)` | No route to host: wrong `LAB_BROKER_ADDR`, or different subnets |
+| Connects, then disconnects every ~60 s | The loop does not call `mqtt_live()` often enough |
 | Same command delivered repeatedly | Missing QoS 1 PUBACK |
-| Publishes fine, dashboard shows nothing | Topic mismatch — the dashboard subscribes to `iot/sensor` exactly |
+| Publishes fine, dashboard shows nothing | Topic mismatch. The dashboard subscribes to exactly `iot/sensor` |
 | Console silent, board flashes fine | You are on `/dev/ttyACM0`; the console is on the UART port (Super Mini: build with the USB console options) |
-| `Wi-Fi association failed (4)` on a Super Mini right next to the AP | Weak Wi-Fi on that board: our Super Minis heard the AP about 20 dB weaker than a DevKitC, and one heard nothing at all. Move it closer to the AP or swap the board |
+| `Wi-Fi association failed (4)` on a Super Mini right next to the AP | Weak Wi-Fi on that board: our Super Minis heard the AP about 20 dB weaker than a DevKitC, and one heard nothing at all. Move it closer to the AP or replace the board |
 
 ---
 
@@ -647,11 +646,11 @@ After completing both labs, consider these questions:
 
 1. **Direction of data flow:** In HTTP, who initiates the sensor data transfer? In MQTT? Which matches the natural flow of telemetry data?
 
-2. **Coupling:** In HTTP, the dashboard needs the ESP32's IP address. In MQTT, what does each party need to know? What happens if you add a second ESP32 node?
+2. **Coupling:** In HTTP, the dashboard needs the ESP32's IP address. In MQTT, what does each side need to know? What happens if you add a second ESP32 node?
 
-3. **Scalability:** If you had 100 sensor nodes, how would the HTTP dashboard cope vs. the MQTT dashboard?
+3. **Scalability:** If you had 100 sensor nodes, how would the HTTP dashboard manage, compared with the MQTT dashboard?
 
-4. **Reliability:** What happens in each protocol if the dashboard goes offline for 30 seconds and comes back? Does it miss data? Can MQTT's QoS and retained messages help?
+4. **Reliability:** What happens in each protocol if the dashboard is offline for 30 seconds and then returns? Does it lose data? Can MQTT's QoS and retained messages help?
 
 5. **Overhead:** Use Wireshark to capture traffic from both labs. Compare the packet sizes for a single sensor reading delivery.
 

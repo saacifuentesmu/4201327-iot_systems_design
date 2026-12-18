@@ -13,7 +13,7 @@
 
 ## Introduction to Lab 0: Minimal IoT Implementation
 
-* **Objective:** To understand the fundamental architectural principles of IoT as defined by **ISO/IEC 30141:2024** and successfully build a minimal IoT system mapping physical hardware to a digital application interface.
+* **Objective:** Understand the basic architecture principles of IoT that **ISO/IEC 30141:2024** defines. Build a minimal IoT system that maps physical hardware to a digital application interface.
 * **Core Technologies:** ESP32-C6 Microcontroller, Python, WebSockets/HTTP.
 
 ---
@@ -21,9 +21,9 @@
 ## What is an IoT System? 
 *Defining the Paradigm (ISO/IEC 30141:2024)*
 
-* **The Conceptual Shift:** An embedded device is not inherently an IoT device.
-* **1. A Many-to-Many Digital Network:** The system must utilize network capabilities that support routing beyond simple point-to-point connections.
-* **2. Physical World Interaction:** The system must possess at least one component that interacts with the physical world through **sensing** or **actuating**.
+* **The Conceptual Shift:** An embedded device is not automatically an IoT device.
+* **1. A Many-to-Many Digital Network:** The system must use network capabilities that support routing, not only simple point-to-point connections.
+* **2. Physical World Interaction:** The system must have at least one component that interacts with the physical world through **sensing** or **actuating**.
 
 ![Network Topology Comparison: Point-to-Point vs. Mesh/Star](../docs/img/mesh-wifi-vs-ap.webp)
 
@@ -32,8 +32,8 @@
 ## The IoT Component Pattern
 *Deconstructing the Node (§6.7.3)*
 
-* In our lab, the **ESP32-C6** functions as a single **Component**. According to the standard, an IoT Component is defined by five categories of capabilities:
-    1. **Transducer Capabilities:** Bridging the physical and digital (Sensing/Actuating).
+* In our lab, the **ESP32-C6** is a single **Component**. The standard defines an IoT Component by five categories of capabilities:
+    1. **Transducer Capabilities:** Connecting the physical and digital (Sensing/Actuating).
     2. **Data Capabilities:** Processing, storing, and transferring data locally.
     3. **Interface Capabilities:** Connecting to networks, applications, and human users.
     4. **Supporting Capabilities:** Device management, security, and identity.
@@ -48,8 +48,8 @@
 *The Bridge Between Digital and Physical*
 
 * **Sensing Capability:** Acquiring information from the physical world and converting it into a digital representation (Analog-to-Digital).
-* **Actuating Capability:** Converting digital commands into physical actions, altering the state of the physical world (Digital-to-Analog / PWM / GPIO).
-* **The IoT Core Loop:** The constant interplay between data collection and system response.
+* **Actuating Capability:** Converting digital commands into physical actions that change the state of the physical world (Digital-to-Analog / PWM / GPIO).
+* **The IoT Core Loop:** The constant interaction between data collection and system response.
 
 ![Signal Flow Diagram: ADC vs DAC/PWM](../docs/img/adc.png)
 
@@ -59,7 +59,7 @@
 ## Interface Capabilities
 *Why a 'Network Interface' is Mandatory*
 
-* **Network Interface Capability:** Dictates how the device connects to the **many-to-many digital network** (e.g., 802.11 Wi-Fi).
+* **Network Interface Capability:** Defines how the device connects to the **many-to-many digital network** (e.g., 802.11 Wi-Fi).
 * **Application Interface Capability:** How the component exposes its data and services to software (e.g., RESTful APIs, MQTT).
 * **Human User Interface Capability:** Direct human interaction (e.g., physical buttons, local displays).
 
@@ -70,8 +70,8 @@
 ## The Architecture of Lab 0
 *Mapping the SCD to the ASD*
 
-* **Sensing and Controlling Domain (SCD):** The ESP32-C6 gathering data and executing commands.
-* **Application and Service Domain (ASD):** The Python-based dashboard providing logic and visualization.
+* **Sensing and Controlling Domain (SCD):** The ESP32-C6, which collects data and executes commands.
+* **Application and Service Domain (ASD):** The Python dashboard, which provides logic and visualization.
 * **The Goal:** Establish reliable, bidirectional communication.
 
 ```mermaid
@@ -108,7 +108,7 @@ graph LR
 
 **Action:** Execute python tools/dashboard_http.py on your workstation.
 
-**Under the Hood:** Spins up a local server and provisions an Application Interface Capability listening for edge devices.
+**Under the Hood:** It starts a local server and provisions an Application Interface Capability that listens for edge devices.
 
 ```bash
 ~/Documents/4201327-IoT_Systems_Design_Labs/tools$ python3 dashboard_http.py 
@@ -122,7 +122,7 @@ Simulating Telemetry
 
 **Objective:** Implement a Sensing Capability.
 
-**Action:** Flash the ESP32-C6 to transmit continuous dummy data.
+**Action:** Flash the ESP32-C6 so that it transmits simulated data continuously.
 
 ```mermaid
 sequenceDiagram
@@ -171,8 +171,8 @@ sequenceDiagram
 
 ## ESP32-C6 Firmware (Zephyr)
 
-The firmware lives in [`firmware/lab0_http/`](../firmware/lab0_http/). The Zephyr
-application is scaffolded for you; **four pieces are missing and you write them**:
+The firmware is in [`firmware/lab0_http/`](../firmware/lab0_http/). The Zephyr
+application is prepared for you, but **four pieces are missing and you write them**:
 
 ```
 firmware/lab0_http/
@@ -192,30 +192,30 @@ firmware/lab0_http/
 | **TASK 3** | `sensor_handler()` — build the reading and respond | Sensing + Data |
 | **TASK 4** | `control_handler()` — parse the command, actuate, reply | Actuating + Data |
 
-Each spot is marked with a `TASK n` comment in the file, stating what is expected and
-how to check it. The build system, the Wi-Fi association code and the HTTP resource
-registration are done for you — they are plumbing, not architecture.
+A `TASK n` comment in the file marks each place. It says what is expected and how to
+check it. The build system, the Wi-Fi association code and the HTTP resource
+registration are done for you. They are support code, not architecture.
 
-Work in order, **TASK 1 first** — the other three need the subsystems it switches on.
+Work in order, **TASK 1 first**. The other three need the subsystems it enables.
 
-A failing build prints a lot; **read the first error, not the last**. If a task is
-still outstanding the first line names it:
+A failing build prints many lines. **Read the first error, not the last**. If a task is
+not done yet, the first line names it:
 
 ```
 src/main.c:26:2: error: #error "TASK 1 is not done yet: add the four capability
 symbols to prj.conf. ..."
 ```
 
-Errors after that one are consequences of the same cause; fix the named task and they
-go together. Once TASK 1 is done the project builds and runs — it just does nothing
-yet, which is your baseline. A `'control_cmd_descr' defined but not used` warning is
+The errors after that one have the same cause. Fix the named task and they all
+disappear. When TASK 1 is done, the project builds and runs. It does nothing yet, and
+that is your baseline. A `'control_cmd_descr' defined but not used` warning is
 expected until TASK 4.
 
 ### 0. A warning about the "on-board LED"
 
-The C6-DevKitC-1 does **not** have a plain GPIO LED. The single controllable LED is
-an **addressable WS2812** on GPIO8, which expects a precise pulse train rather than a
-level. Driving it with a GPIO write does nothing visible.
+The C6-DevKitC-1 does **not** have a simple GPIO LED. The only controllable LED is
+an **addressable WS2812** on GPIO8. It expects a precise pulse train, not a level. A
+GPIO write to it does nothing visible.
 
 So the LED is a devicetree node driven through the `led_strip` API, declared in
 `boards/esp32c6_devkitc_hpcore.overlay`:
@@ -242,10 +242,10 @@ i2s_led: &i2s {
 };
 ```
 
-This is the first place the Zephyr model shows itself: the *board* description says
-which pin the LED is on and how it is driven; `main.c` only asks for
-`DT_ALIAS(led_strip)` and sets a colour. Port the application to a board with a plain
-GPIO LED and only the overlay changes.
+Here you see the Zephyr model for the first time. The *board* description says which
+pin the LED is on and how it is driven. `main.c` only asks for `DT_ALIAS(led_strip)`
+and sets a colour. If you port the application to a board with a simple GPIO LED, only
+the overlay changes.
 
 **TASK 2** — in `led_set()`, replace the `TASK 2` comment and the `ARG_UNUSED(on);`
 line with:
@@ -263,8 +263,8 @@ line with:
 ```
 
 `strip` is resolved at the top of `main.c` from `DT_ALIAS(led_strip)`. Each channel is
-`0x00`–`0xff`; full scale is uncomfortably bright at desk distance, so `0x40` green is
-plenty. The `1` is the chain length — one LED on this board.
+`0x00`–`0xff`. Full scale is too bright when the board is on your desk, so `0x40` green
+is enough. The `1` is the chain length: one LED on this board.
 
 ### 1. Wi-Fi credentials
 
@@ -281,7 +281,7 @@ config LAB_WIFI_PSK
 ```
 
 Set them for a build without editing tracked files. Run this from the application
-directory — the `.` is the app, and it is `lab0_http/`, not `firmware/`:
+directory. The `.` is the app, and it is `lab0_http/`, not `firmware/`:
 
 ```bash
 source ~/zephyrproject/env.sh          # every new terminal needs this
@@ -294,8 +294,8 @@ west build -p always -b esp32c6_devkitc/esp32c6/hpcore . \
 > The quoting is deliberate: Kconfig string values need their own quotes *inside* the
 > shell quotes. `-DCONFIG_LAB_WIFI_SSID=YourNetwork` fails.
 
-> `west: command not found` means the first line was skipped. Install nothing — `west`
-> lives in the Zephyr venv, and `apt install west` is an unrelated package.
+> `west: command not found` means you skipped the first line. Do not install anything.
+> `west` is in the Zephyr venv, and `apt install west` is an unrelated package.
 
 The ESP32-C6 radio is **2.4 GHz only**. A 5 GHz-only SSID will never associate.
 
@@ -313,9 +313,8 @@ CONFIG_JSON_LIBRARY=y    # Data Capability
 CONFIG_LED_STRIP=y       # Actuating Capability
 ```
 
-Everything else the project needs — networking, DHCP, the HTTP parser — is already
-there. These four are the ones that map one-to-one onto capabilities, which is what
-your DDR has to account for.
+Everything else the project needs is already there: networking, DHCP, the HTTP parser.
+Each of these four maps to exactly one capability. Your DDR must explain this mapping.
 
 ### 3. Sensing capability — `GET /api/sensor`  ·  TASK 3
 
@@ -351,13 +350,12 @@ with:
 	return 0;
 ```
 
-Two things to understand before you move on, because they generalise well beyond this
-lab.
+Understand two things before you continue. They apply to much more than this lab.
 
-**The callback fires more than once per request.** It runs as the request streams in
-and again when it is complete. Only the final call expects a response — that is the
-early return. A GET carries no body and *still* gets an earlier callback, so without
-that guard the client sees a truncated or empty reply.
+**The callback runs more than once per request.** It runs while the request arrives
+and again when the request is complete. Only the final call expects a response. That is
+the reason for the early return. A GET has no body and *still* gets an earlier callback.
+Without the early return, the client receives a truncated or empty reply.
 
 **You answer by filling a struct, not by calling a send function.** `status`,
 `headers`/`header_count`, `body`/`body_len`, and `final_chunk = true` (you have no
@@ -370,7 +368,7 @@ curl http://<board-ip>/api/sensor
 
 ### 4. Actuating capability — `POST /api/control`  ·  TASK 4
 
-This endpoint receives data, so it has one more trap than TASK 3. Inside the
+This endpoint receives data, so it has one more possible error than TASK 3. Inside the
 `if (status == HTTP_SERVER_REQUEST_DATA_FINAL)` block, replace the `TASK 4` comment,
 the two `ARG_UNUSED` lines and the `cursor = 0;` with:
 
@@ -396,14 +394,14 @@ the two `ARG_UNUSED` lines and the `cursor = 0;` with:
 		response_ctx->final_chunk = true;
 ```
 
-**The body can arrive in pieces.** Even a 12-byte payload may be split across
-callbacks, which is why the code above the block accumulates into `payload` and only
-parses at `..._DATA_FINAL`. Read that accumulation — skipping this pattern produces a
-parser that works on your desk and fails on a loaded network.
+**The body can arrive in pieces.** Even a 12-byte payload can be split across
+several callbacks. For that reason, the code above the block accumulates the pieces in
+`payload` and parses only at `..._DATA_FINAL`. Read that accumulation code. Without this
+pattern, the parser works on your desk and fails on a busy network.
 
-**`json_obj_parse()` does not return 0 on success.** It returns a *bitmask*, one bit
-per field it filled, so success is `ret == BIT_MASK(ARRAY_SIZE(control_cmd_descr))`.
-Treating a non-zero return as an error is the usual bug here.
+**`json_obj_parse()` does not return 0 on success.** It returns a *bitmask* with one
+bit per field it filled, so success is `ret == BIT_MASK(ARRAY_SIZE(control_cmd_descr))`.
+The usual bug here is to treat a non-zero return as an error.
 
 ```bash
 curl -X POST http://<board-ip>/api/control \
@@ -427,8 +425,8 @@ zephyr_linker_section(NAME http_resource_desc_iot_service
   KVMA RAM_REGION GROUP RODATA_REGION)
 ```
 
-The section name must be `http_resource_desc_<service name>`. Rename the service in
-`HTTP_SERVICE_DEFINE` and you must rename the section too, or you get
+The section name must be `http_resource_desc_<service name>`. If you rename the service
+in `HTTP_SERVICE_DEFINE`, rename the section too, or you get
 `undefined reference to _http_resource_desc_..._list_start` at link time.
 
 ---
@@ -454,7 +452,7 @@ Open the console **on the UART port** (`/dev/ttyUSB0`) and reset the board:
 west espressif monitor -p /dev/ttyUSB0
 ```
 
-> **ESP32-C6 Super Mini?** It has only the native USB port: add
+> **ESP32-C6 Super Mini?** It has only the native USB port. Add
 > `-DEXTRA_CONF_FILE=usb_console.conf -DEXTRA_DTC_OVERLAY_FILE=usb_console.overlay` to
 > the `west build` line, and open the monitor on `/dev/ttyACM0` instead.
 
@@ -465,7 +463,7 @@ west espressif monitor -p /dev/ttyUSB0
 [00:00:06.925] <inf> lab0_http: HTTP server listening on port 80
 ```
 
-Confirm the node answers before involving the dashboard:
+Confirm that the node answers before you use the dashboard:
 
 ```bash
 curl http://192.168.1.100/api/sensor
@@ -496,8 +494,8 @@ Open `http://localhost:5000`.
 
 ### Step 4: Verify both capabilities
 
-- **Sensing:** the "Live Telemetry" graph gains a point every 1.5 s and the status
-  reads "Connected. Live data stream active."
+- **Sensing:** the "Live Telemetry" graph gets a new point every 1.5 s and the status
+  shows "Connected. Live data stream active."
 - **Actuating:** "Turn ON" / "Turn OFF" changes the on-board RGB LED, and each POST
   is logged on the serial console.
 
@@ -505,10 +503,10 @@ Open `http://localhost:5000`.
 
 | Symptom | Cause |
 |---|---|
-| `Wi-Fi association failed` | Wrong PSK, or a 5 GHz-only SSID — the C6 is 2.4 GHz only |
+| `Wi-Fi association failed` | Wrong PSK, or a 5 GHz-only SSID. The C6 is 2.4 GHz only |
 | Boots, no `IPv4 address` line | Associated but no DHCP lease; check the AP's DHCP pool |
 | Console silent, board flashes fine | You are on `/dev/ttyACM0`; the console is on the UART port (Super Mini: build with the USB console options) |
-| `Wi-Fi association failed (4)` on a Super Mini right next to the AP | Weak Wi-Fi on that board: our Super Minis heard the AP about 20 dB weaker than a DevKitC, and one heard nothing at all. Move it closer to the AP or swap the board |
+| `Wi-Fi association failed (4)` on a Super Mini right next to the AP | Weak Wi-Fi on that board: our Super Minis heard the AP about 20 dB weaker than a DevKitC, and one heard nothing at all. Move it closer to the AP or replace the board |
 | `curl` times out | Node and workstation are on different subnets, or AP client isolation is on |
-| LED never lights | Overlay missing from the build — confirm `boards/` sits next to `CMakeLists.txt` |
+| LED never lights | Overlay missing from the build. Confirm that `boards/` is next to `CMakeLists.txt` |
 | `undefined reference to _http_resource_desc_*` | Linker section name does not match the service name |
