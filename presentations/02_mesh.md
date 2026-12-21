@@ -106,6 +106,19 @@ CoAP/CBOR design. The optional Task F finds the one-frame limit on their boards.
 
 ---
 
+<!-- _class: lead -->
+
+## Work block 1 · 40 minutes
+
+Lab 2, Tasks A and B: bring up three boards and form the mesh.
+
+<!--
+11:30–11:30. Three-block pilot: stop the talk here for 40 minutes of work, then go on
+with the next slide. In a single 40-minute talk, skip this slide.
+-->
+
+---
+
 <!-- _class: s2 figure -->
 <!-- _header: 2 · Addresses -->
 
@@ -156,6 +169,19 @@ numbers). Each side tells the other what it measures, so both know the two-way
 quality: LQ = min(LQ in, LQ out). Path cost is the sum of link costs. This triangle is
 exactly what students build in Lab 2 Task D, with `ot macfilter rss add-lqi` making the
 A–C link look like LQ 1 on a desk.
+-->
+
+---
+
+<!-- _class: lead -->
+
+## Work block 2 · 40 minutes
+
+Lab 2, Tasks C and D: read the addresses, then measure two hops on a desk.
+
+<!--
+20:00–20:00. Three-block pilot: stop the talk here for 40 minutes of work, then go on
+with the next slide. In a single 40-minute talk, skip this slide.
 -->
 
 ---

@@ -24,6 +24,8 @@ actually runs: InfluxDB for the history, Grafana for the screen.
 Unfamiliar terms (telemetry, MQTT topic, time-series database) are in the
 [glossary](../docs/glossary.md).
 
+**On your project:** **verification gate.** Task F measures your battery node, and the dashboard shows your product's data.
+
 ## What you'll measure
 
 Hand in the prediction column before the lab. Labs 7–8 run in teams of four: two pairs,
@@ -83,6 +85,18 @@ for the team.
   ([SOP-07 §6](sops/sop07_fleet.md#6-a-cloud-broker)). What changed in the bridge, and what
   didn't?
 - **Evidence:** the cloud console showing your nodes' messages.
+
+### Task F — The battery budget
+- Run one node of your product on its LiPo, with the INA219 in series (Zephyr
+  driver: `ti,ina219`). Replace the simulated battery in `/sys/health` with the
+  measured voltage and current.
+- **Catch the agent:** first ask an AI agent to estimate the battery life from
+  your firmware and report period. Then measure the average current over ten
+  minutes and compute the days on your cell. Say in two sentences where the
+  estimate was wrong, or what it assumed.
+- The INA219 resolves about 0.1 mA. State what it cannot see.
+- **Evidence:** the current log, the arithmetic and the comparison. It is graded
+  at the verification gate ([process](../docs/process.md)), not in this lab's rubric.
 
 ## ISO/IEC 30141 mapping
 

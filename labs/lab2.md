@@ -22,6 +22,8 @@ router in the middle while traffic flows.
 
 Unfamiliar terms (RLOC, ML-EID, REED, link quality) are in the [glossary](../docs/glossary.md).
 
+**On your project:** decide which of your nodes routes and which one sleeps.
+
 ## What you'll measure
 
 Hand in the prediction column before the lab.

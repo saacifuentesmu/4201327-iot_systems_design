@@ -23,6 +23,8 @@ question week 1 could only guess at: why should this system exist?
 | **Daniela (farmer)** | If GreenField disappears, does my farm still water? | The blackout drill, and the open protocols underneath. |
 | **ISO 30141 auditor** | Are all six viewpoints covered? | DDR §8 complete, and the §10 IoT system pattern. |
 
+**On your project:** the fail-safe acts on your real actuator: the motor stops or the valve closes.
+
 ## What you'll measure
 
 Hand in the prediction column before the drills.

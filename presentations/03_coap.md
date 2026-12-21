@@ -120,6 +120,19 @@ one datagram.
 
 ---
 
+<!-- _class: lead -->
+
+## Work block 1 · 40 minutes
+
+Lab 3, Tasks A and B: bring up S and C, then send a reading in one datagram.
+
+<!--
+13:30–13:30. Three-block pilot: stop the talk here for 40 minutes of work, then go on
+with the next slide. In a single 40-minute talk, skip this slide.
+-->
+
+---
+
 <!-- _class: s2 -->
 <!-- _header: 2 · The CoAP message -->
 
@@ -195,6 +208,19 @@ eventually consistent, not lossless: a lost NON is superseded by the next one. M
 copy fresh on a still day and lets the server drop an observer that vanished. Why not
 Observe for everything? Per-observer state on the server, and push needs a client the
 server can reach.
+-->
+
+---
+
+<!-- _class: lead -->
+
+## Work block 2 · 40 minutes
+
+Lab 3, Tasks C and D: Observe instead of polling, then commands with proof.
+
+<!--
+24:00–24:00. Three-block pilot: stop the talk here for 40 minutes of work, then go on
+with the next slide. In a single 40-minute talk, skip this slide.
 -->
 
 ---

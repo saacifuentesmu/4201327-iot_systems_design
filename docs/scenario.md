@@ -6,6 +6,11 @@
 
 **Purpose**: Provide realistic development scenario for ISO/IEC 30141-aligned learning
 
+> This is the brief of **track A** (irrigation node) and the worked example for every
+> team. The other products are in the [project menu](projects.md). If your team builds
+> another track, read GreenField as your client and SoilSense as your product. Teams
+> and gates are in [process.md](process.md).
+
 ---
 
 ## At a glance

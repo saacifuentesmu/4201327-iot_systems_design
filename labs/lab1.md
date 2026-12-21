@@ -22,6 +22,8 @@ change with distance. Everything the mesh does from Lab 2 on stands on these num
 
 Unfamiliar terms (RSSI, PER, dBm, link budget) are in the [glossary](../docs/glossary.md).
 
+**On your project:** **kit check** today. Measure where your product will live ([menu](../docs/projects.md#the-labs-on-your-project)).
+
 ## What you'll measure
 
 Hand in the prediction column before the lab. Every board in the room uses the TX power
@@ -34,7 +36,8 @@ your instructor announces, so tables can be compared.
 | RSSI at 1 m | ____ | ____ dBm | — |
 | RSSI drop per doubling of distance | ____ | ____ dB | free space: 6 dB |
 | RSSI below which PER exceeds 1 % | ____ | ____ dBm | — |
-| Maximum reliable range (PER < 1 %) | ____ | ____ m | > 20 m |
+| Maximum reliable range (PER < 1 %) | ____ | ____ m | reference: > 20 m |
+| Node spacing your data supports | ____ | ____ m | you state it |
 
 ## Tasks
 
@@ -150,7 +153,7 @@ Update [your DDR](../docs/ddr_template.md):
   2. The receiver decodes signals near −100 dBm. Why did you need a much stronger
      signal for PER < 1 %? Where do the missing decibels go?
   3. *(Optional)* How does an 802.15.4 link survive Wi-Fi on the same band?
-- **§6 Performance:** the row "Lab 1: Max Range" (> 20 m), with the distance table.
+- **§6 Performance:** the Lab 1 row: the node spacing your data supports, with the distance table.
 - **§7 Ethics:** passive scanning only, and radios off when not testing.
 
 ## Grading (100 pts)

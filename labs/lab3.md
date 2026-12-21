@@ -23,6 +23,8 @@ acknowledged or fail loudly, even when the valve sleeps.
 Unfamiliar terms (CON, NON, Observe, CBOR, Content-Format) are in the
 [glossary](../docs/glossary.md).
 
+**On your project:** the resources are your real sensor and your real actuator. The simulated sensor and the LED valve are the fallback.
+
 ## What you'll measure
 
 Hand in the prediction column before the lab.

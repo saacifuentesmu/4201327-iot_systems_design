@@ -5,6 +5,10 @@
 **Target Software:** Python (`tools/dashboard_http.py`)  
 **Standard Reference:** ISO/IEC 30141:2024  
 
+> **Setup session.** Any Wi-Fi board you have works today; this guide is checked on
+> the ESP32-C6 only. This is also when your team picks its track and orders its
+> parts ([project menu](../docs/projects.md)).
+
 ---
 
 ## Introduction to Lab 0: Minimal IoT Implementation

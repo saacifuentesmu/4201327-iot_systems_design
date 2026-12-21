@@ -20,6 +20,8 @@ boundary costs.
 
 Unfamiliar terms (RCP, Spinel, OMR, SLAAC, NAT64) are in the [glossary](../docs/glossary.md).
 
+**On your project:** the same lab. Note which of your product's data crosses the boundary.
+
 ## What you'll measure
 
 Hand in the prediction column before the lab. All RTTs are the average (ping) or

@@ -165,6 +165,19 @@ of every half-duplex radio, 802.15.4 included.
 
 ---
 
+<!-- _class: lead -->
+
+## Work block 1 · 40 minutes
+
+Lab 1, Tasks A and B: bring up both boards and find the quietest channel.
+
+<!--
+19:30–19:30. Three-block pilot: stop the talk here for 40 minutes of work, then go on
+with the next slide. In a single 40-minute talk, skip this slide.
+-->
+
+---
+
 <!-- _class: s3 -->
 <!-- _header: 3 · 802.15.4 -->
 
@@ -230,6 +243,19 @@ retransmissions with the MAC counters.
 everything above: IPv6 (40), UDP (8), CoAP, data. In Lab 0 nobody counted header
 bytes; from Lab 2 on everyone does. Leave the red bar up: it is next week's problem,
 and 6LoWPAN is the answer.
+-->
+
+---
+
+<!-- _class: lead -->
+
+## Work block 2 · 40 minutes
+
+Lab 1, Tasks C and D: form the link, then measure RSSI and packet loss against distance.
+
+<!--
+30:00–30:00. Three-block pilot: stop the talk here for 40 minutes of work, then go on
+with the next slide. In a single 40-minute talk, skip this slide.
 -->
 
 ---

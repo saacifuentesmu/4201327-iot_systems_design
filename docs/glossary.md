@@ -13,6 +13,7 @@
 - [Hardware & Radio](#hardware--radio)
 - [Security](#security)
 - [Course-Specific Terms](#course-specific-terms)
+- [Términos en español](#términos-en-español)
 
 ---
 
@@ -413,6 +414,42 @@ Step-by-step implementation guides for each lab
 2. **Ask**: Your instructor during lab sessions
 3. **Search**: The [references.md](references.md) quick reference guide
 4. **Discuss**: With your lab partner or classmates
+
+---
+
+## Términos en español
+
+| Term | En español |
+|---|---|
+| Actuator | Actuador |
+| ADR (architecture decision record) | Registro de decisión de arquitectura |
+| Battery budget | Presupuesto de batería |
+| Border Router | Enrutador de borde |
+| Broker | Intermediario de mensajes (*broker*) |
+| Channel | Canal |
+| Dashboard | Tablero |
+| Design review | Revisión de diseño |
+| Duty cycle | Ciclo de trabajo |
+| End device | Dispositivo final |
+| Evidence | Evidencia |
+| Fail-safe | Estado seguro ante fallas |
+| Firmware update over the air (OTA) | Actualización de firmware por aire |
+| Gate | Punto de control |
+| Gateway | Pasarela |
+| Hop | Salto |
+| Latency | Latencia |
+| Mesh | Red en malla |
+| Noise floor | Piso de ruido |
+| Packet error rate (PER) | Tasa de error de paquetes |
+| Payload | Carga útil |
+| Range | Alcance |
+| Release | Versión entregada |
+| Requirement | Requisito |
+| Sleepy end device | Dispositivo final dormido |
+| Stakeholder | Parte interesada |
+| Threat model | Modelo de amenazas |
+| Trustworthiness | Confiabilidad |
+| Viewpoint | Punto de vista |
 
 ---
 

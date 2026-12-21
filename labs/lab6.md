@@ -22,6 +22,8 @@ door it opened. Today you put a lock on the bytes: CoAP over DTLS with a pre-sha
 
 Unfamiliar terms (DTLS, PSK, AEAD, STRIDE) are in the [glossary](../docs/glossary.md).
 
+**On your project:** write the threat model for your own actuator's command.
+
 ## What you'll measure
 
 Hand in the prediction column before the lab. Use your Lab 5 network: the OTBR, S and C.

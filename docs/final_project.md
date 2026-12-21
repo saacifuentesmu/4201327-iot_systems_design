@@ -6,22 +6,31 @@
 
 ## 1. The inversion
 
-This course ran backwards on purpose. At GreenField Technologies you were hired as engineers into a project that already existed: Gustavo had sold the pilot, Samuel had sketched the architecture, and your job was the *how* — the mesh, the CoAP contract, the DTLS handshake, the Golden Master. The *why* sat in [one week-1 exercise](scenario.md#8b-business-viewpoint-exercise-isoiec-30141-section-63) you answered with speculation and re-answered in [Lab 8](../labs/lab8.md) with evidence.
+This course ran backwards on purpose. In the labs you were hired as engineers into a project that already existed: the pilot was sold, the architecture was sketched, and your job was the *how* — the mesh, the CoAP contract, the DTLS handshake, the Golden Master. The *why* sat in [one week-1 exercise](scenario.md#8b-business-viewpoint-exercise-isoiec-30141-section-63) you answered with speculation and re-answered in [Lab 8](../labs/lab8.md) with evidence.
 
 That order is pedagogical, not professional. In industry the sequence is reversed: nobody funds a Thread mesh because Thread is elegant. Someone first argues that a problem is worth solving, that a customer will pay, and that the economics survive contact with reality (remember the truck-roll arithmetic from the [session 8 talk](../presentations/08_business.md)). Only then does an architect get budget to decide *how* — and every technical trade-off you spent eight labs making (battery vs. latency, DTLS vs. handshake energy, fail-closed vs. fail-open) is ultimately settled by the business model, not by taste. This is why ISO/IEC 30141 lists Business as the *second* viewpoint, right after Foundational: the standard assumes the *why* exists before the system does.
 
 The final project asks you to work in the professional order for the first time: **lead with the why, and let the system you built serve as the evidence.**
 
-## 2. Two tracks, one deliverable
+## 2. The system you pitch
 
-Pick the system you will pitch:
+You pitch the product your team built through the semester: your track from the
+[project menu](projects.md), or your approved own idea. It is graded in two parts:
 
-| Track | Your system | What "demo" means |
+| Part | Weight in the course | Graded by |
 |---|---|---|
-| **A — GreenField** | The SoilSense system from Labs 1–8 (your Golden Master), optionally extended | Live mesh: formation, dashboard, one chaos-style recovery or the fail-safe valve |
-| **B — Bring your own** | An Internet-connected system you built in another course or on your own | Live end-to-end run: device/data source → network → user-facing surface |
+| **The working system** | 15 % | Four gates in class ([process.md](process.md)); the last one is the acceptance test below |
+| **The Business Case and the pitch** | 15 % | The rubric in section 5 |
 
-The track does **not** change what is graded. The system is the *evidence*; the Business-viewpoint analysis is the *deliverable*. Track B teams: your system must be a real IoT/Internet system you can demonstrate and whose architecture you can defend — you will map it to the standard yourself, without eight labs of scaffolding. That mapping work replaces the extension work Track A teams do.
+**Acceptance test**, run live at the last gate, before the pitch:
+
+1. Three or more nodes form the mesh, one of them on its battery.
+2. A reading from your real sensor reaches the dashboard through the Border Router.
+3. A command reaches your real actuator over DTLS.
+4. One router is switched off and the mesh heals; the link is cut and the actuator goes to its safe state.
+5. The battery node's measured budget is in the DDR, with the INA219 data behind it.
+
+The system is the *evidence*; the Business-viewpoint analysis is the *deliverable* of the pitch.
 
 ## 3. The scenario
 
@@ -35,14 +44,14 @@ A pitch that says "we used CoAP over Thread with DTLS" answers a question nobody
 
 ### 4.1 Business Case document (3–5 pages)
 
-The written core. Table 3 specifies exactly two **model kinds** for the business view — a *business model* and a *service blueprint* — so those are your two artifacts, framed by the three Table 3 concerns (the same three from week 1 and Lab 8, now applied as an *origin* story rather than a retrospective):
+The written core, and a required file: `business_case.md` in the team repository. A pitch without it is not graded. Table 3 specifies exactly two **model kinds** for the business view — a *business model* and a *service blueprint* — so those are your two artifacts, framed by the three Table 3 concerns (the same three from week 1 and Lab 8, now applied as an *origin* story rather than a retrospective):
 
-1. **Value path** (Concern 1): the problem, the customer, and the chain from raw data → insight → action → captured value. Mark the exact link in the chain where money changes hands. Every claim about what the system can do cites your evidence: a measurement, a demo, an ADR (Track A: DDR sections; Track B: equivalent artifacts you provide). Use §6.3.2.1's six business implications as your menu — new revenue streams, operational efficiencies, improved decision-making, enhanced customer experience, disruption of incumbents, new partnerships/ecosystems — and commit to the one or two your system *actually* delivers. A pitch claiming all six delivers none.
+1. **Value path** (Concern 1): the problem, the customer, and the chain from raw data → insight → action → captured value. Mark the exact link in the chain where money changes hands. Every claim about what the system can do cites your evidence: a measurement, a demo, an ADR in your DDR. Use §6.3.2.1's six business implications as your menu — new revenue streams, operational efficiencies, improved decision-making, enhanced customer experience, disruption of incumbents, new partnerships/ecosystems — and commit to the one or two your system *actually* delivers. A pitch claiming all six delivers none.
 2. **Business model** (Concern 2, model kind 1): what you sell — boxes, a service, data, outcomes — and what that choice *demands* of the architecture. If you sell a service, show the SLA-bearing parts (uptime, recovery, remote management) actually exist in your system. If they don't, name the gap and its cost; an honest gap beats an invented capability.
 3. **Service blueprint** (model kind 2): one diagram of the service in operation — the customer-visible journey on top (onboarding, daily use, an incident, offboarding/exit) and, beneath the line of visibility, the backstage machinery that makes each step happen (your mesh, dashboard, OTA path, support process, *truck rolls*). This is where "as-a-service" stops being a slogan: every backstage box is either something you built or a cost you are signing up to carry.
 4. **Characteristics → consequences** (Concern 3): pick two essential characteristics from the foundational view (scalability, composability, interoperability, …) and trace each to a concrete business decision — pricing, market entry, exit clauses, support cost. With numbers where you have them. This is precisely what the standard says the business view *is*: "text explaining the business implications of the essential characteristics described in the foundational view" (Table 3, Legends).
 
-Close with a **one-page Construction-viewpoint summary**: the IoT System Pattern table ([Lab 8](../labs/lab8.md#isoiec-30141-mapping)) filled for the system you are pitching. This is the page the architect on the panel reads.
+Close with a **one-page Construction-viewpoint summary**: the IoT System Pattern table of your DDR ([§10](ddr_template.md#10-construction-viewpoint---iot-system-pattern-lab-8), filled in [Lab 8](../labs/lab8.md#isoiec-30141-mapping)) for the system you are pitching. This is the page the architect on the panel reads.
 
 ### 4.2 The pitch (15 min + 5 min Q&A)
 
@@ -54,9 +63,9 @@ Close with a **one-page Construction-viewpoint summary**: the IoT System Pattern
 
 Each team also serves on the panel for two other teams, with one assigned question per pitch drawn from a viewpoint card (Business, Usage, Trustworthiness, Functional, Construction). Asking a sharp *why* question is graded participation — it is the skill this project exists to build.
 
-## 5. Grading rubric (100 pts)
+## 5. Grading rubric: Business Case and pitch (100 pts)
 
-**Business case (50)** — Value path concrete and evidence-cited (10) · Business model with its architectural demands made explicit, gaps named honestly (10) · Service blueprint: customer journey + backstage machinery, every backstage box built or costed (10) · Two foundational-view characteristics traced to real business consequences, quantified where possible (10)
+**Business case (50)** — The file is in the repository, 3–5 pages, with every claim cited (10) · Value path concrete and evidence-cited (10) · Business model with its architectural demands made explicit, gaps named honestly (10) · Service blueprint: customer journey + backstage machinery, every backstage box built or costed (10) · Two foundational-view characteristics traced to real business consequences, quantified where possible (10)
 
 **Pitch & demo (20)** — Leads with the problem and the why; architecture appears as justification, not inventory (10) · Demo runs and substantiates a stated business claim (5) · Q&A: defended trade-offs in business terms (5)
 
@@ -70,11 +79,11 @@ Each team also serves on the panel for two other teams, with one assigned questi
 
 | Item | Value |
 |---|---|
-| Teams | Lab 7–8 teams of 4 (Track B teams may re-form around an existing project) |
-| Track declaration + one-paragraph pitch abstract due | Friday, November 27, 2026, in class |
-| Business Case document due | Friday, December 4, 2026, before the first pitch |
-| Pitch sessions | Friday, December 4, 2026 |
-| Weight in course grade | 15 % |
+| Teams | The project team of four ([process.md](process.md#teams)) |
+| One-paragraph pitch abstract due | One week before the pitch session, in class |
+| Business Case document due | Before the first pitch |
+| Pitch sessions | The last session of the semester; the date is announced in class |
+| Weight in course grade | 30 %: the working system 15 %, the Business Case and pitch 15 % |
 
 ---
 

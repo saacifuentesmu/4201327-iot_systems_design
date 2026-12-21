@@ -86,7 +86,7 @@
 
 | Metric | Target | Measured | Status |
 |--------|--------|----------|--------|
-| Lab 1: Max Range | > 20m | ___ m | [ ] Pass |
+| Lab 1: Node spacing your data supports (reference: range > 20 m) | PER < 1 % at that spacing | ___ m | [ ] Pass |
 | Lab 2: Healing Time | < 120s | ___ s | [ ] Pass |
 | Lab 3: CoAP Latency | < 200ms| ___ ms | [ ] Pass |
 | Lab 3: Poll Latency (5 s period) | < 5s | ___ s | [ ] Pass |
@@ -137,20 +137,37 @@
 
 ## 10. Construction Viewpoint - IoT System Pattern (Lab 8)
 
-| Pattern Element | Category | Your System |
-|-----------------|----------|-------------|
-| IoT System |            |             |
-| IoT Components |         |             |
-| Digital Network |        |             |
-| IoT Devices |            |             |
-| Primary Capability (observation) | |   |
-| Primary Capability (control) | |       |
-| Secondary Capability (processing) | |  |
-| Secondary Capability (transferring) | | |
-| Secondary Capability (storage) | |     |
-| Interface (network) |    |             |
-| Interface (human UI) |   |             |
-| Interface (application) | |            |
-| Supplemental (security) | |            |
-| Supplemental (orchestration) | |       |
-| Supplemental (management) | |          |
+The same six rows as Table 12 in [Lab 8](../labs/lab8.md#isoiec-30141-mapping).
+This is the only copy: the final project cites it.
+
+| IoT system pattern (Table 12) | Your system |
+|---|---|
+| IoT components and devices | |
+| Digital network | |
+| Primary capabilities: observation, control | |
+| Secondary capabilities: processing, transfer, storage | |
+| Interfaces: network, human, application | |
+| Supplemental: security, orchestration, management | |
+
+## 11. Product record (project)
+
+- **Product:** `<track and one-line description>` ([projects.md](projects.md))
+- **AI use:** `<per lab and per gate: tool, and what it did>` — required; a DDR without it is returned
+
+| ID | Requirement | Priority | Verified by | Status |
+|---|---|---|---|---|
+| REQ-001 | | | | Open |
+
+| Part | Shop | Second source | Price (COP) |
+|---|---|---|---|
+| | | | |
+
+Unit cost for 1 unit and for 100 units: ____ / ____ . Battery budget, measured
+with the INA219 (average current, capacity, days): ____ .
+
+**Agent-built part:** what the spec asked, how it was measured, where it met the
+spec and where it did not.
+
+**What it would take to ship:** one paragraph. What is missing between this
+prototype and a product a client could sell (enclosure, certification, production
+test, updates in the field).

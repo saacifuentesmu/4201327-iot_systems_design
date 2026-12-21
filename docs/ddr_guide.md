@@ -98,7 +98,7 @@
 
 | Metric | Target | Measured | Status |
 |--------|--------|----------|--------|
-| Lab 1: Max Range | > 20m | ___ m | [ ] Pass |
+| Lab 1: Node spacing your data supports (reference: range > 20 m) | PER < 1 % at that spacing | ___ m | [ ] Pass |
 | Lab 2: Healing Time | < 120s | ___ s | [ ] Pass |
 | Lab 3: CoAP Latency | < 200ms| ___ ms | [ ] Pass |
 | Lab 4: Poll Latency | < 5s | ___ s | [ ] Pass |

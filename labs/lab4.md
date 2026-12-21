@@ -24,6 +24,8 @@ sensor fails and when the whole node fails.
 
 Unfamiliar terms are in the [glossary](../docs/glossary.md).
 
+**On your project:** **design review gate.** The trust audit runs on the sensor your product depends on ([process](../docs/process.md)).
+
 ## What you'll measure
 
 Hand in the prediction column before the lab.
